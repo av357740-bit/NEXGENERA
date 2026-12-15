@@ -1,0 +1,189 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened global primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedOwner() {
+      return isVerifiedUser() && request.auth.token.email == 'ahmadara25062001@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedOwner() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidPortalBackup(data) {
+      return data.keys().hasAll([
+          'ownerUid',
+          'snapshotDateIst',
+          'payloadSha1',
+          'appVersion',
+          'counts',
+          'payload',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid',
+          'snapshotDateIst',
+          'payloadSha1',
+          'appVersion',
+          'counts',
+          'payload',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerUid is string
+        && data.ownerUid == request.auth.uid
+        && isValidId(data.ownerUid)
+        && data.snapshotDateIst is string
+        && data.snapshotDateIst.size() == 10
+        && data.snapshotDateIst.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.payloadSha1 is string
+        && data.payloadSha1.size() == 40
+        && data.payloadSha1.matches('^[a-f0-9]{40}$')
+        && data.appVersion is string
+        && data.appVersion.size() >= 1
+        && data.appVersion.size() <= 32
+        && data.counts is map
+        && data.payload is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPortalTelemetry(data) {
+      return data.keys().hasAll([
+          'ownerUid',
+          'dateIst',
+          'readsUsed',
+          'writesUsed',
+          'redundantWritesSaved',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid',
+          'dateIst',
+          'readsUsed',
+          'writesUsed',
+          'redundantWritesSaved',
+          'updatedAt'
+        ])
+        && data.ownerUid is string
+        && data.ownerUid == request.auth.uid
+        && isValidId(data.ownerUid)
+        && data.dateIst is string
+        && data.dateIst.size() == 10
+        && data.dateIst.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.readsUsed is number
+        && data.readsUsed >= 0
+        && data.writesUsed is number
+        && data.writesUsed >= 0
+        && data.redundantWritesSaved is number
+        && data.redundantWritesSaved >= 0
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminEntry(data, adminUid) {
+      return data.keys().hasAll(['uid', 'role', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'role', 'createdAt'])
+        && data.uid is string
+        && data.uid == adminUid
+        && isValidId(data.uid)
+        && data.role == 'owner'
+        && data.createdAt is timestamp;
+    }
+
+    match /test/connection {
+      allow get: if isVerifiedUser();
+      allow list, write: if false;
+    }
+
+    match /portal_backups/{backupId} {
+      allow get: if isSignedIn() && isValidId(backupId) && isAdmin();
+      allow list: if isSignedIn() && isAdmin() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(backupId)
+        && isValidPortalBackup(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isSignedIn()
+        && isValidId(backupId)
+        && isValidPortalBackup(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'snapshotDateIst',
+          'payloadSha1',
+          'appVersion',
+          'counts',
+          'payload',
+          'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if false;
+    }
+
+    match /portal_telemetry/{telemetryId} {
+      allow get: if isSignedIn() && isValidId(telemetryId) && isAdmin();
+      allow list: if isSignedIn() && isAdmin() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(telemetryId)
+        && isValidPortalTelemetry(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isSignedIn()
+        && isValidId(telemetryId)
+        && isValidPortalTelemetry(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'dateIst',
+          'readsUsed',
+          'writesUsed',
+          'redundantWritesSaved',
+          'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if false;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (isBootstrappedOwner() || request.auth.uid == adminUid);
+      allow list: if false;
+      allow create: if isSignedIn()
+        && isValidId(adminUid)
+        && isValidAdminEntry(incoming(), adminUid)
+        && incoming().createdAt == request.time
+        && isBootstrappedOwner();
+      allow update, delete: if false;
+    }
+  }
+}

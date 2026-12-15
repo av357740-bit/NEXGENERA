@@ -1,0 +1,142 @@
+{
+  "entities": {
+    "PortalBackupSnapshot": {
+      "title": "PortalBackupSnapshot",
+      "description": "Owner-authorized encrypted/compressed portal snapshot synced to Firestore once per IST day or on explicit Owner sync with SHA-1 Zero-Diff Guard.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase UID of the portal owner who created this snapshot."
+        },
+        "snapshotDateIst": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "IST calendar date (YYYY-MM-DD) for once-per-day backup guard."
+        },
+        "payloadSha1": {
+          "type": "string",
+          "minLength": 40,
+          "maxLength": 40,
+          "pattern": "^[a-f0-9]{40}$",
+          "description": "SHA-1 digest of canonical portal content for zero-diff verification."
+        },
+        "appVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Portal build version."
+        },
+        "counts": {
+          "type": "object",
+          "description": "Summary counts of jobs, current affairs, videos, and dynamic entries."
+        },
+        "payload": {
+          "type": "object",
+          "description": "Canonical portal state snapshot (single source of truth)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when snapshot was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when snapshot was updated."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "snapshotDateIst",
+        "payloadSha1",
+        "appVersion",
+        "counts",
+        "payload",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortalQuotaTelemetry": {
+      "title": "PortalQuotaTelemetry",
+      "description": "Owner-only daily Firestore usage & quota telemetry summary.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateIst": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "readsUsed": {
+          "type": "number"
+        },
+        "writesUsed": {
+          "type": "number"
+        },
+        "redundantWritesSaved": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "dateIst",
+        "readsUsed",
+        "writesUsed",
+        "redundantWritesSaved",
+        "updatedAt"
+      ]
+    },
+    "AdminRegistryEntry": {
+      "title": "AdminRegistryEntry",
+      "description": "Trusted owner/admin identity mapping.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/portal_backups/{backupId}": {
+      "schema": { "$ref": "#/entities/PortalBackupSnapshot" },
+      "description": "Owner-only canonical cloud snapshots for zero-cost backup and restore."
+    },
+    "/portal_telemetry/{telemetryId}": {
+      "schema": { "$ref": "#/entities/PortalQuotaTelemetry" },
+      "description": "Owner-only throttled quota telemetry records."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRegistryEntry" },
+      "description": "Trusted admin UID registry; read/write restricted strictly to bootstrapped owner."
+    }
+  }
+}

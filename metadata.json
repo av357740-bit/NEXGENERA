@@ -1,0 +1,6 @@
+{
+  "name": "NEXGEN ERA AI CYBER",
+  "description": "A Next-Generation AI-Powered Digital Service Center — Verified Daily Jobs, Admit Cards, Results, Bilingual Current Affairs, Explainer Videos, and Extensible Modules.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
