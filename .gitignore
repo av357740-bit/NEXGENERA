@@ -1,0 +1,19 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# AI Studio internal artifacts (logs, screenshots) - not needed for build
+.aistudio/
+
+# Android build output / local signing files
+android/app/build/
+android/.gradle/
+android/build/
+*.jks
+*.keystore
+local.properties
