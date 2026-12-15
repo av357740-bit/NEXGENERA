@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.AssetManager;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.ConnectivityManager;
@@ -13,6 +14,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.Window;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.WebChromeClient;
@@ -32,6 +34,8 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.webkit.WebViewAssetLoader;
@@ -66,6 +70,23 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // --- FIX (15-12-2026): system bar colours follow the phone's light / dark mode,
+        // so no dark strips appear above the header or below the bottom navigation.
+        boolean isDarkMode = (getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        final int chromeColor = isDarkMode ? Color.parseColor("#00122E") : Color.WHITE;
+
+        Window window = getWindow();
+        window.setStatusBarColor(chromeColor);
+        window.setNavigationBarColor(chromeColor);
+        WindowInsetsControllerCompat insetsController =
+                WindowCompat.getInsetsController(window, window.getDecorView());
+        if (insetsController != null) {
+            // dark icons on light background, light icons on dark background
+            insetsController.setAppearanceLightStatusBars(!isDarkMode);
+            insetsController.setAppearanceLightNavigationBars(!isDarkMode);
+        }
+
         Uri portalUri = Uri.parse(BuildConfig.PORTAL_URL);
         if (portalUri != null && portalUri.getHost() != null) {
             portalHost = portalUri.getHost().toLowerCase(Locale.US);
@@ -80,7 +101,7 @@ public class MainActivity extends AppCompatActivity {
 
         LinearLayout rootContainer = new LinearLayout(this);
         rootContainer.setOrientation(LinearLayout.VERTICAL);
-        rootContainer.setBackgroundColor(Color.parseColor("#00122E"));
+        rootContainer.setBackgroundColor(chromeColor);
         rootContainer.setLayoutParams(new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -112,7 +133,7 @@ public class MainActivity extends AppCompatActivity {
 
         swipeRefresh = new SwipeRefreshLayout(this);
         swipeRefresh.setColorSchemeColors(Color.parseColor("#007DA8"), Color.parseColor("#01E8FC"));
-        swipeRefresh.setBackgroundColor(Color.parseColor("#00122E"));
+        swipeRefresh.setBackgroundColor(chromeColor);
 
         webView = new WebView(this);
         webView.setLayoutParams(new ViewGroup.LayoutParams(
