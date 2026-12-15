@@ -8,7 +8,7 @@ on:
       portal_url:
         description: 'Live NextGenEra AI Cyber Portal URL (HTTPS)'
         required: false
-        default: 'https://ais-pre-v2mffnlqyule2pbrmeantf-102474202087.asia-east1.run.app'
+        default: 'https://nexgenera.ai.studio'
 
 jobs:
   build-android-apk:
@@ -88,7 +88,7 @@ jobs:
       - name: Build Signed Release APK
         working-directory: android
         env:
-          PORTAL_URL: ${{ github.event.inputs.portal_url || vars.PORTAL_URL || 'https://ais-pre-v2mffnlqyule2pbrmeantf-102474202087.asia-east1.run.app' }}
+          PORTAL_URL: ${{ github.event.inputs.portal_url || vars.PORTAL_URL || 'https://nexgenera.ai.studio' }}
           APK_VERSION_CODE: '3200'
           APK_VERSION_NAME: '3.2.0'
           KEYSTORE_FILE: ${{ steps.keystore.outputs.keystore_file }}
