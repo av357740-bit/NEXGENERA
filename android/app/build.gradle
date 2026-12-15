@@ -63,9 +63,27 @@ android {
     }
 }
 
+// ---------------------------------------------------------------
+// FIX (build failure: checkReleaseDuplicateClasses)
+// androidx libraries pull kotlin-stdlib 1.8.22, while older
+// kotlin-stdlib-jdk7 / kotlin-stdlib-jdk8 1.6.21 were also being
+// pulled in. Since Kotlin 1.8 both jdk7/jdk8 jars are merged into
+// kotlin-stdlib, so their classes appear twice. Forcing every
+// kotlin stdlib artifact to the same 1.8.22 version fixes it.
+// ---------------------------------------------------------------
+configurations.all {
+    resolutionStrategy {
+        force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'
+        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'
+        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'
+    }
+}
+
 dependencies {
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
     implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'androidx.webkit:webkit:1.12.1'
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
     implementation 'androidx.core:core:1.15.0'
+    implementation 'androidx.activity:activity:1.9.3'
 }
