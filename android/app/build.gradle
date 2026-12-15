@@ -1,0 +1,71 @@
+plugins {
+    id 'com.android.application'
+}
+
+def portalUrlProp = System.getenv("PORTAL_URL") ?: "https://ais-pre-v2mffnlqyule2pbrmeantf-102474202087.asia-east1.run.app"
+def appVersionCode = (System.getenv("APK_VERSION_CODE") ?: "3200").toInteger()
+def appVersionName = System.getenv("APK_VERSION_NAME") ?: "3.2.0"
+
+android {
+    namespace 'com.nexgenera.aicyber'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.nexgenera.aicyber"
+        minSdk 24
+        targetSdk 35
+        versionCode appVersionCode
+        versionName appVersionName
+        buildConfigField "String", "PORTAL_URL", "\"${portalUrlProp}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    signingConfigs {
+        release {
+            def ksFile = System.getenv("KEYSTORE_FILE")
+            if (ksFile != null && !ksFile.trim().isEmpty()) {
+                storeFile file(ksFile)
+                storePassword System.getenv("KEYSTORE_PASSWORD") ?: ""
+                keyAlias System.getenv("KEY_ALIAS") ?: "nexgenera"
+                keyPassword System.getenv("KEY_PASSWORD") ?: ""
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (signingConfigs.release.storeFile != null) {
+                signingConfig signingConfigs.release
+            }
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+    implementation 'androidx.core:core:1.15.0'
+}

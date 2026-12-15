@@ -1,0 +1,59 @@
+{
+  "id": "/",
+  "name": "NEXGEN ERA AI CYBER",
+  "short_name": "NEXGEN ERA",
+  "description": "A Next-Generation AI-Powered Digital Service Center — Verified Jobs, Upcoming Recruitments, Admit Cards, Results, Schemes, Blogs, Current Affairs, and Explainer Videos.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#007DA8",
+  "background_color": "#00122E",
+  "categories": ["education", "news", "productivity"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Latest Jobs Hub",
+      "short_name": "Jobs",
+      "url": "/jobs",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Upcoming Recruitment",
+      "short_name": "Upcoming",
+      "url": "/jobs?type=upcoming_recruitment",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Current Affairs",
+      "short_name": "Affairs",
+      "url": "/current-affairs",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Explainer Videos",
+      "short_name": "Videos",
+      "url": "/videos",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    }
+  ]
+}

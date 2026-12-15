@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="nxBg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#001B44"/>
+      <stop offset="100%" stop-color="#000D22"/>
+    </linearGradient>
+    <linearGradient id="nxBorder" x1="40" y1="40" x2="472" y2="472" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#01E8FC"/>
+      <stop offset="50%" stop-color="#007DA8"/>
+      <stop offset="100%" stop-color="#01E8FC"/>
+    </linearGradient>
+    <linearGradient id="nxCyan" x1="250" y1="150" x2="395" y2="365" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#01F8FD"/>
+      <stop offset="60%" stop-color="#02AFCD"/>
+      <stop offset="100%" stop-color="#007DA8"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#nxBg)"/>
+  <rect x="28" y="28" width="456" height="456" rx="88" stroke="url(#nxBorder)" stroke-width="14"/>
+  <path d="M116 330V160h46l76 98V160h42v170h-44l-78-100v100h-42z" fill="#FFFFFF"/>
+  <path d="M276 160h50l34 54 34-54h48l-56 84 60 86h-50l-36-56-36 56h-48l58-86-58-84z" fill="url(#nxCyan)"/>
+  <rect x="116" y="362" width="280" height="22" rx="11" fill="url(#nxCyan)"/>
+</svg>
