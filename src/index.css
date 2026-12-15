@@ -1,0 +1,454 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* v3.1.0: Activate Desktop multi-column lg: layouts cleanly at 960px so Android Chrome "Desktop site" (980px) renders true Desktop view */
+@theme {
+  --breakpoint-lg: 60rem;
+}
+
+/* Responsive KaTeX math safeguards for mobile & PC (100% offline bundled) */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.35rem 0;
+  margin: 0.4rem 0 !important;
+  max-width: 100%;
+}
+.katex {
+  font-size: 1.04em;
+}
+
+@layer base {
+  :root {
+    --font-display: 'Fraunces', 'Noto Sans Devanagari', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    /* Exact brand palette sampled from the NX logo's electric cyan-blue "X" */
+    --brand-primary: #007DA8;
+    --brand-primary-hover: #006285;
+    --brand-primary-deep: #014F6E;
+    --brand-cyan-vivid: #01E8FC;
+    --brand-cyan-mid: #02AFCD;
+    --brand-navy: #00122E;
+  }
+
+  /* Calibrated compact mobile scale (matches Current Affairs crisp reading density) scaling smoothly to 16px on Desktop */
+  html {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  @media (min-width: 640px) {
+    html {
+      font-size: 15px;
+    }
+  }
+
+  @media (min-width: 960px) {
+    html {
+      font-size: 16px;
+    }
+  }
+
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  h1, h2, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+.card-perf {
+  content-visibility: auto;
+  contain-intrinsic-size: 220px;
+}
+
+.toc-anchor {
+  scroll-margin-top: 7.25rem;
+}
+
+@media (min-width: 768px) {
+  .toc-anchor {
+    scroll-margin-top: 8rem;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 72s linear infinite;
+  will-change: transform;
+}
+
+.marquee-container:hover .marquee-track,
+.marquee-track.marquee-paused {
+  animation-play-state: paused;
+}
+
+@keyframes banner-aura-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes slow-text-shimmer {
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -200% center;
+  }
+}
+
+@keyframes dot-pulse {
+  0%, 80%, 100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-1.5px);
+  }
+}
+
+@keyframes banner-slide-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.banner-aura-border {
+  background-size: 260% 260%;
+  animation: banner-aura-flow 7s ease-in-out infinite;
+  will-change: background-position;
+}
+
+.banner-text-shimmer {
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: slow-text-shimmer 5.5s linear infinite;
+}
+
+.banner-enter {
+  animation: banner-slide-in 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.banner-dot {
+  display: inline-block;
+  animation: dot-pulse 1.4s ease-in-out infinite;
+}
+
+.banner-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.banner-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* Crisp text-safe entrance (no persistent GPU transform layer that blurs text on Android WebView) */
+@keyframes jobs-subnav-fade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.jobs-subnav-enter {
+  animation: jobs-subnav-fade 160ms ease-out;
+  -webkit-font-smoothing: subpixel-antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Gentle slow-motion living shimmer for Latest Update status tags (subtle, not flashy) */
+@keyframes live-tag-shimmer {
+  0% {
+    background-position: 0% 50%;
+    opacity: 0.88;
+  }
+  50% {
+    background-position: 100% 50%;
+    opacity: 1;
+  }
+  100% {
+    background-position: 0% 50%;
+    opacity: 0.88;
+  }
+}
+
+.live-tag-word {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: live-tag-shimmer 3.8s ease-in-out infinite;
+}
+
+.live-tag-cyan {
+  background-image: linear-gradient(90deg, #007DA8 0%, #02AFCD 45%, #0057D9 55%, #007DA8 100%);
+}
+.dark .live-tag-cyan {
+  background-image: linear-gradient(90deg, #01E8FC 0%, #7DF9FF 48%, #02AFCD 62%, #01E8FC 100%);
+}
+
+.live-tag-amber {
+  background-image: linear-gradient(90deg, #C2410C 0%, #EA580C 48%, #B45309 62%, #C2410C 100%);
+}
+.dark .live-tag-amber {
+  background-image: linear-gradient(90deg, #FBBF24 0%, #FDE68A 48%, #FB923C 62%, #FBBF24 100%);
+}
+
+.live-tag-violet {
+  background-image: linear-gradient(90deg, #6D28D9 0%, #9333EA 48%, #4F46E5 62%, #6D28D9 100%);
+}
+.dark .live-tag-violet {
+  background-image: linear-gradient(90deg, #C4B5FD 0%, #E9D5FF 48%, #A78BFA 62%, #C4B5FD 100%);
+}
+
+.live-tag-sky {
+  background-image: linear-gradient(90deg, #0369A1 0%, #0284C7 48%, #007DA8 62%, #0369A1 100%);
+}
+.dark .live-tag-sky {
+  background-image: linear-gradient(90deg, #38BDF8 0%, #BAE6FD 48%, #01E8FC 62%, #38BDF8 100%);
+}
+
+.live-tag-teal {
+  background-image: linear-gradient(90deg, #0F766E 0%, #14B8A6 48%, #0D9488 62%, #0F766E 100%);
+}
+.dark .live-tag-teal {
+  background-image: linear-gradient(90deg, #2DD4BF 0%, #99F6E4 48%, #5EEAD4 62%, #2DD4BF 100%);
+}
+
+.live-tag-emerald {
+  background-image: linear-gradient(90deg, #047857 0%, #10B981 48%, #059669 62%, #047857 100%);
+}
+.dark .live-tag-emerald {
+  background-image: linear-gradient(90deg, #34D399 0%, #A7F3D0 48%, #6EE7B7 62%, #34D399 100%);
+}
+
+.live-tag-indigo {
+  background-image: linear-gradient(90deg, #3730A3 0%, #4F46E5 48%, #2563EB 62%, #3730A3 100%);
+}
+.dark .live-tag-indigo {
+  background-image: linear-gradient(90deg, #818CF8 0%, #C7D2FE 48%, #60A5FA 62%, #818CF8 100%);
+}
+
+.live-tag-purple {
+  background-image: linear-gradient(90deg, #7E22CE 0%, #A855F7 48%, #6B21A8 62%, #7E22CE 100%);
+}
+.dark .live-tag-purple {
+  background-image: linear-gradient(90deg, #D8B4FE 0%, #F3E8FF 48%, #C084FC 62%, #D8B4FE 100%);
+}
+
+.live-tag-rose {
+  background-image: linear-gradient(90deg, #BE123C 0%, #E11D48 48%, #9F1239 62%, #BE123C 100%);
+}
+.dark .live-tag-rose {
+  background-image: linear-gradient(90deg, #FB7185 0%, #FECDD3 48%, #F43F5E 62%, #FB7185 100%);
+}
+
+/* Brand Lockup glowing cyan-blue accent line matching the NextGenEra AI Cyber logo */
+.brand-divider-glow {
+  background: linear-gradient(90deg, rgba(1, 232, 252, 0.12) 0%, #01E8FC 28%, #007DA8 65%, rgba(0, 125, 168, 0.08) 100%);
+  box-shadow: 0 0 8px rgba(1, 232, 252, 0.45);
+}
+
+/* Subtle slow animated color flow on NextGenEra AI Cyber hero masthead */
+@keyframes brand-hero-color-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.brand-hero-flow {
+  background-image: linear-gradient(105deg, #00122E 0%, #007DA8 35%, #02AFCD 52%, #004E7C 72%, #00122E 100%);
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: brand-hero-color-flow 12s ease-in-out infinite;
+}
+
+.dark .brand-hero-flow {
+  background-image: linear-gradient(105deg, #F8FAFC 0%, #01E8FC 36%, #38BDF8 54%, #E2E8F0 76%, #F8FAFC 100%);
+}
+
+/* GPU-composited coded motion-story animations (100% CSS, zero video weight, offline-safe) */
+@keyframes story-slide-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(12px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes story-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes story-orbit {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes story-progress-fill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.story-slide-enter {
+  animation: story-slide-in 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.story-float-slow {
+  animation: story-float 5.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.story-orbit-slow {
+  transform-origin: center;
+  animation: story-orbit 24s linear infinite;
+  will-change: transform;
+}
+
+.story-progress-bar {
+  transform-origin: left center;
+  animation: story-progress-fill 4s linear forwards;
+  will-change: transform;
+}
+
+.story-progress-paused {
+  animation-play-state: paused;
+}
+
+@media print {
+  header,
+  footer,
+  nav,
+  .print-hidden,
+  .no-print,
+  [data-testid="public-freshness-badge"],
+  [data-testid="silent-sync-refresh-chip"],
+  [data-testid="install-pwa-banner"] {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  a {
+    color: #000000 !important;
+    text-decoration: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .banner-aura-border,
+  .banner-text-shimmer,
+  .banner-enter,
+  .banner-dot,
+  .jobs-subnav-enter,
+  .live-tag-word,
+  .brand-hero-flow,
+  .story-slide-enter,
+  .story-float-slow,
+  .story-orbit-slow,
+  .story-progress-bar {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
