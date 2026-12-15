@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark mode (values-night): same theme name, dark system bar colours -->
+    <style name="Theme.NextGenEra" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">#007DA8</item>
+        <item name="colorPrimaryDark">#00122E</item>
+        <item name="colorAccent">#01E8FC</item>
+        <item name="android:statusBarColor">#00122E</item>
+        <item name="android:navigationBarColor">#00122E</item>
+        <item name="android:windowBackground">#00122E</item>
+    </style>
+</resources>
