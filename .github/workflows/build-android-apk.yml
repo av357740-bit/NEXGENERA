@@ -1,1 +1,118 @@
+name: Build Signed Android APK (NextGenEra AI Cyber)
 
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      portal_url:
+        description: 'Live NextGenEra AI Cyber Portal URL (HTTPS)'
+        required: false
+        default: 'https://ais-pre-v2mffnlqyule2pbrmeantf-102474202087.asia-east1.run.app'
+
+jobs:
+  build-android-apk:
+    name: Build Signed Release APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 (Vite 8 & React 19 compatible)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install web dependencies & build offline bundle
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+          npm run build
+
+      - name: Bundle built dist/ into Android offline fallback assets
+        run: |
+          rm -rf android/app/src/main/assets/www
+          mkdir -p android/app/src/main/assets/www
+          cp -r dist/* android/app/src/main/assets/www/
+          test -f android/app/src/main/assets/www/index.html
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle 8.11.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Prepare Release Keystore (GitHub Secrets OR Auto-Generated v2/v3 Keystore)
+        id: keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          KS_PATH="${{ github.workspace }}/android/release-keystore.jks"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "Using permanent Release Keystore from GitHub Secrets."
+            echo "$KEYSTORE_BASE64" | base64 -d > "$KS_PATH"
+            echo "keystore_file=$KS_PATH" >> "$GITHUB_OUTPUT"
+            echo "keystore_password=$KEYSTORE_PASSWORD" >> "$GITHUB_OUTPUT"
+            echo "key_alias=${KEY_ALIAS:-nexgenera}" >> "$GITHUB_OUTPUT"
+            echo "key_password=$KEY_PASSWORD" >> "$GITHUB_OUTPUT"
+          else
+            echo "No KEYSTORE_BASE64 secret found — generating clean v2/v3 Release Keystore for this build."
+            keytool -genkeypair -v \
+              -keystore "$KS_PATH" \
+              -storetype PKCS12 \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -alias nexgenera \
+              -storepass "NextGenEra3200!" \
+              -keypass "NextGenEra3200!" \
+              -dname "CN=NextGenEra AI Cyber, OU=Portal, O=NextGenEra, L=India, C=IN"
+            echo "keystore_file=$KS_PATH" >> "$GITHUB_OUTPUT"
+            echo "keystore_password=NextGenEra3200!" >> "$GITHUB_OUTPUT"
+            echo "key_alias=nexgenera" >> "$GITHUB_OUTPUT"
+            echo "key_password=NextGenEra3200!" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Signed Release APK
+        working-directory: android
+        env:
+          PORTAL_URL: ${{ github.event.inputs.portal_url || vars.PORTAL_URL || 'https://ais-pre-v2mffnlqyule2pbrmeantf-102474202087.asia-east1.run.app' }}
+          APK_VERSION_CODE: '3200'
+          APK_VERSION_NAME: '3.2.0'
+          KEYSTORE_FILE: ${{ steps.keystore.outputs.keystore_file }}
+          KEYSTORE_PASSWORD: ${{ steps.keystore.outputs.keystore_password }}
+          KEY_ALIAS: ${{ steps.keystore.outputs.key_alias }}
+          KEY_PASSWORD: ${{ steps.keystore.outputs.key_password }}
+        run: |
+          gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Verify APK v2/v3 Signature & Rename Artifact
+        run: |
+          APK_SRC="android/app/build/outputs/apk/release/app-release.apk"
+          APK_OUT="NextGenEra-AI-Cyber-v3.2.0-release.apk"
+          cp "$APK_SRC" "$APK_OUT"
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          APKSIGNER=$(find "$SDK_DIR/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --verbose "$APK_OUT"
+          fi
+          ls -lh "$APK_OUT"
+
+      - name: Upload Ready-to-Install Signed Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NextGenEra-AI-Cyber-v3.2.0-Signed-APK
+          path: NextGenEra-AI-Cyber-v3.2.0-release.apk
+          retention-days: 30
