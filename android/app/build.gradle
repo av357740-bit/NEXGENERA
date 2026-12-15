@@ -2,7 +2,7 @@ plugins {
     id 'com.android.application'
 }
 
-def portalUrlProp = System.getenv("PORTAL_URL") ?: "https://ais-pre-v2mffnlqyule2pbrmeantf-102474202087.asia-east1.run.app"
+def portalUrlProp = System.getenv("PORTAL_URL") ?: "https://nexgenera.ai.studio"
 def appVersionCode = (System.getenv("APK_VERSION_CODE") ?: "3200").toInteger()
 def appVersionName = System.getenv("APK_VERSION_NAME") ?: "3.2.0"
 
