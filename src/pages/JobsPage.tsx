@@ -138,7 +138,7 @@ function formatBylineDate(isoDate?: string): string {
 }
 
 const VISITED_JOBS_STORAGE_KEY = 'nexgen_visited_jobs_v1';
-const MAX_VISITED_JOBS = 500;
+const MAX_VISITED_JOBS = 100;
 
 function readVisitedJobSlugs(): Set<string> {
   try {
@@ -787,17 +787,10 @@ export const JobsPage: React.FC = () => {
                                       );
                                     })()}
                                   </span>
-                                  {isDemoted && (boxState.historicalNoteHi || boxState.historicalNoteEn) ? (
+                                  {isDemoted && (boxState.historicalNoteHi || boxState.historicalNoteEn) && (
                                     <span className="mt-0.5 block text-[10.5px] font-medium text-slate-400 dark:text-slate-500">
                                       {isHi ? boxState.historicalNoteHi : boxState.historicalNoteEn}
                                     </span>
-                                  ) : (
-                                    <MicroDateCaption
-                                      date={job.publishedAt || job.createdAt}
-                                      fallbackDate={job.updatedAt}
-                                      lang={lang}
-                                      className="mt-0.5"
-                                    />
                                   )}
                                 </div>
                               </a>

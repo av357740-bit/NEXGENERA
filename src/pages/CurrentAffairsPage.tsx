@@ -579,34 +579,6 @@ export const CurrentAffairsPage: React.FC = () => {
               </span>
             )}
             <MicroDateCaption date={digest.date} fallbackDate={digest.lastUpdatedAt} lang={lang} className="mt-0!" />
-            <a
-              href={`/api/public/current-affairs/export.html?period=daily&date=${encodeURIComponent(digest.date)}&lang=hi`}
-              download
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-[#007DA8] dark:text-slate-400 dark:hover:text-[#01E8FC]"
-            >
-              <Download className="h-3 w-3" />
-              <span>Hindi A4</span>
-            </a>
-            <a
-              href={`/api/public/current-affairs/export.html?period=daily&date=${encodeURIComponent(digest.date)}&lang=bilingual`}
-              download
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-[#007DA8] dark:text-slate-400 dark:hover:text-[#01E8FC]"
-            >
-              <Download className="h-3 w-3" />
-              <span>Bilingual A4</span>
-            </a>
-            <button
-              type="button"
-              onClick={() =>
-                void printExportUrl(
-                  `/api/public/current-affairs/export.html?period=daily&date=${encodeURIComponent(digest.date)}&lang=${isHindiLike(lang) ? 'hi' : 'bilingual'}`
-                )
-              }
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-[#007DA8] dark:text-slate-400 dark:hover:text-[#01E8FC] cursor-pointer"
-            >
-              <Printer className="h-3 w-3" />
-              <span>Print</span>
-            </button>
           </div>
           <a
             href={`/current-affairs/date/${digest.date}`}

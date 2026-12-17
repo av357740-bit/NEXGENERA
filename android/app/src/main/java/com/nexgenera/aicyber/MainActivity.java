@@ -1,6 +1,7 @@
 package com.nexgenera.aicyber;
 
 import android.annotation.SuppressLint;
+import android.app.DownloadManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.AssetManager;
@@ -11,12 +12,20 @@ import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
+import android.util.Base64;
 import android.util.TypedValue;
 import android.view.Gravity;
-import android.view.Window;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.webkit.JavascriptInterface;
+import android.webkit.URLUtil;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -35,56 +44,73 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.webkit.WebViewAssetLoader;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Locale;
 
 /**
- * NextGenEra AI Cyber — Lightweight Android APK Shell (v3.2.0)
+ * NextGenEra AI Cyber — Lightweight Android APK Shell (v3.2.1)
+ * - True Edge-to-Edge Full Screen: WebView spans 100% of the display with transparent status/navigation bars.
+ * - Dynamic Two-Way Theme Sync: Status bar & navigation bar icons automatically switch between dark (on white)
+ *   and light (on dark navy) as the user toggles theme or system mode changes, eliminating inverted bar colors.
+ * - Dynamic Safe-Area Injection: Injects exact status & gesture bar insets into CSS (--safe-area-top, --safe-area-bottom)
+ *   so header & bottom navigation pad smoothly without cutoffs or black letterbox borders.
  * - Loads live portal URL (BuildConfig.PORTAL_URL) when online for real-time Jobs, CA, Mocks & Free AI Hub.
- * - Automatically falls back to bundled offline Vite dist/ assets (assets/www/) when offline or unreachable,
- *   serving root-relative /assets/*, /icons/*, /src/assets/* and React SPA routes cleanly with zero blank screens.
- * - Applies Android 15 (targetSdk 35) edge-to-edge WindowInsets padding so header & bottom nav never clip.
- * - Shows a compact native "Offline Mode · Tap to Reconnect" top bar whenever running from offline cache.
- * - Opens external official .gov.in / PDF links cleanly in the system browser.
+ * - Automatically falls back to bundled offline Vite dist/ assets (assets/www/) when offline or unreachable.
  */
 public class MainActivity extends AppCompatActivity {
 
     private static final String OFFLINE_HOST = "appassets.androidplatform.net";
     private static final String OFFLINE_FALLBACK_URL = "https://" + OFFLINE_HOST + "/";
 
+    private LinearLayout rootContainer;
     private WebView webView;
     private SwipeRefreshLayout swipeRefresh;
     private TextView offlineBanner;
     private WebViewAssetLoader assetLoader;
     private String portalHost = "";
     private boolean usingOfflineFallback = false;
+    private int currentTopInsetPx = 0;
+    private boolean currentIsDark = false;
+
+    /**
+     * JavaScript Interface exposed to the web portal as window.AndroidBridge
+     * Enables two-way theme sync, native Android PrintManager printing, and DownloadManager file saving.
+     */
+    public class WebAppInterface {
+        @JavascriptInterface
+        public void onThemeChanged(boolean isDark) {
+            runOnUiThread(() -> updateTheme(isDark));
+        }
+
+        @JavascriptInterface
+        public void printPage(String htmlContent, String docTitle) {
+            runOnUiThread(() -> triggerNativePrint(htmlContent, docTitle));
+        }
+
+        @JavascriptInterface
+        public void downloadFile(String fileUrlOrData, String filename, String mimeType) {
+            runOnUiThread(() -> triggerNativeDownload(fileUrlOrData, filename, mimeType));
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // --- FIX (15-12-2026): system bar colours follow the phone's light / dark mode,
-        // so no dark strips appear above the header or below the bottom navigation.
-        boolean isDarkMode = (getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        final int chromeColor = isDarkMode ? Color.parseColor("#00122E") : Color.WHITE;
-
-        Window window = getWindow();
-        window.setStatusBarColor(chromeColor);
-        window.setNavigationBarColor(chromeColor);
-        WindowInsetsControllerCompat insetsController =
-                WindowCompat.getInsetsController(window, window.getDecorView());
-        if (insetsController != null) {
-            // dark icons on light background, light icons on dark background
-            insetsController.setAppearanceLightStatusBars(!isDarkMode);
-            insetsController.setAppearanceLightNavigationBars(!isDarkMode);
+        // 1. Enable true Edge-to-Edge rendering (Full Screen)
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            getWindow().setStatusBarContrastEnforced(false);
+            getWindow().setNavigationBarContrastEnforced(false);
         }
 
         Uri portalUri = Uri.parse(BuildConfig.PORTAL_URL);
@@ -93,24 +119,32 @@ public class MainActivity extends AppCompatActivity {
         }
 
         // Mount custom SPA-aware asset handler on "/" -> maps cleanly into android/app/src/main/assets/www/
-        // so Vite root-relative "/assets/*.js", "/assets/*.css", "/icons/*", and client routes like "/jobs" work 100% offline.
         assetLoader = new WebViewAssetLoader.Builder()
                 .setDomain(OFFLINE_HOST)
                 .addPathHandler("/", new SpaAssetsPathHandler(getAssets(), "www"))
                 .build();
 
-        LinearLayout rootContainer = new LinearLayout(this);
+        rootContainer = new LinearLayout(this);
         rootContainer.setOrientation(LinearLayout.VERTICAL);
-        rootContainer.setBackgroundColor(chromeColor);
         rootContainer.setLayoutParams(new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
 
-        // Android 15 (targetSdk 35) Edge-to-Edge safe insets so top header & bottom bar never overlap system bars
+        // Edge-to-Edge: Keep rootContainer at 0 padding so WebView renders 100% Full Screen,
+        // while injecting system safe area insets into the web page via CSS variables.
         ViewCompat.setOnApplyWindowInsetsListener(rootContainer, (view, windowInsets) -> {
             Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            currentTopInsetPx = bars.top;
+            updateOfflineBannerPadding();
+
+            view.setPadding(0, 0, 0, 0);
+
+            float density = getResources().getDisplayMetrics().density;
+            int topDp = Math.round(bars.top / density);
+            int bottomDp = Math.round(bars.bottom / density);
+            injectSafeAreaInsets(topDp, bottomDp);
+
             return windowInsets;
         });
 
@@ -121,9 +155,7 @@ public class MainActivity extends AppCompatActivity {
         offlineBanner.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         offlineBanner.setTypeface(Typeface.DEFAULT_BOLD);
         offlineBanner.setGravity(Gravity.CENTER);
-        int padH = dpToPx(12);
-        int padV = dpToPx(8);
-        offlineBanner.setPadding(padH, padV, padH, padV);
+        updateOfflineBannerPadding();
         offlineBanner.setVisibility(View.GONE);
         offlineBanner.setOnClickListener(v -> attemptReconnectLivePortal());
         rootContainer.addView(offlineBanner, new LinearLayout.LayoutParams(
@@ -133,7 +165,6 @@ public class MainActivity extends AppCompatActivity {
 
         swipeRefresh = new SwipeRefreshLayout(this);
         swipeRefresh.setColorSchemeColors(Color.parseColor("#007DA8"), Color.parseColor("#01E8FC"));
-        swipeRefresh.setBackgroundColor(chromeColor);
 
         webView = new WebView(this);
         webView.setLayoutParams(new ViewGroup.LayoutParams(
@@ -147,6 +178,14 @@ public class MainActivity extends AppCompatActivity {
                 1.0f
         ));
         setContentView(rootContainer);
+
+        // Register two-way JavaScript bridge
+        webView.addJavascriptInterface(new WebAppInterface(), "AndroidBridge");
+
+        // Initialize theme matching current system configuration
+        int nightMode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        boolean initialDark = (nightMode == Configuration.UI_MODE_NIGHT_YES);
+        updateTheme(initialDark);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -207,6 +246,34 @@ public class MainActivity extends AppCompatActivity {
                 boolean isLocalFallback = url != null && url.startsWith("https://" + OFFLINE_HOST);
                 usingOfflineFallback = isLocalFallback;
                 updateOfflineBannerVisibility();
+
+                // Re-evaluate dark mode from DOM class
+                view.evaluateJavascript("document.documentElement.classList.contains('dark')", value -> {
+                    boolean isDark = "true".equalsIgnoreCase(value);
+                    updateTheme(isDark);
+                });
+
+                // Re-inject safe area insets
+                WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(rootContainer);
+                if (insets != null) {
+                    Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                    float density = getResources().getDisplayMetrics().density;
+                    int topDp = Math.round(bars.top / density);
+                    int bottomDp = Math.round(bars.bottom / density);
+                    injectSafeAreaInsets(topDp, bottomDp);
+                }
+
+                // Polyfill window.print inside WebView so page print calls dispatch through AndroidBridge
+                view.evaluateJavascript(
+                        "if (!window.__nativePrintInjected) {" +
+                        "  window.__nativePrintInjected = true;" +
+                        "  window.print = function() {" +
+                        "    if (window.AndroidBridge && window.AndroidBridge.printPage) {" +
+                        "      window.AndroidBridge.printPage('', document.title);" +
+                        "    }" +
+                        "  };" +
+                        "}", null
+                );
             }
 
             @Override
@@ -233,6 +300,11 @@ public class MainActivity extends AppCompatActivity {
                     switchToOfflineFallback(view);
                 }
             }
+        });
+
+        webView.setDownloadListener((url, userAgent, contentDisposition, mimetype, contentLength) -> {
+            String guessedName = URLUtil.guessFileName(url, contentDisposition, mimetype);
+            triggerNativeDownload(url, guessedName, mimetype);
         });
 
         swipeRefresh.setOnRefreshListener(() -> {
@@ -304,8 +376,174 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private void updateTheme(boolean isDark) {
+        currentIsDark = isDark;
+        int bgColor = isDark ? Color.parseColor("#0B1120") : Color.parseColor("#FFFFFF");
+
+        if (rootContainer != null) {
+            rootContainer.setBackgroundColor(bgColor);
+        }
+        if (swipeRefresh != null) {
+            swipeRefresh.setBackgroundColor(bgColor);
+        }
+        if (webView != null) {
+            webView.setBackgroundColor(bgColor);
+        }
+
+        Window window = getWindow();
+        if (window != null) {
+            window.setStatusBarColor(Color.TRANSPARENT);
+            window.setNavigationBarColor(Color.TRANSPARENT);
+
+            WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
+            if (controller != null) {
+                // In Light Mode (isDark == false): icons must be DARK so they contrast on white
+                // In Dark Mode (isDark == true): icons must be LIGHT (white) so they contrast on dark navy
+                controller.setAppearanceLightStatusBars(!isDark);
+                controller.setAppearanceLightNavigationBars(!isDark);
+            }
+        }
+    }
+
+    private void injectSafeAreaInsets(int topDp, int bottomDp) {
+        if (webView != null) {
+            String js = String.format(Locale.US,
+                    "(function(){" +
+                    "document.documentElement.style.setProperty('--safe-area-top', '%dpx');" +
+                    "document.documentElement.style.setProperty('--safe-area-bottom', '%dpx');" +
+                    "})();",
+                    topDp, bottomDp);
+            webView.evaluateJavascript(js, null);
+        }
+    }
+
+    private void updateOfflineBannerPadding() {
+        if (offlineBanner != null) {
+            int padH = dpToPx(12);
+            int padTop = currentTopInsetPx > 0 ? currentTopInsetPx + dpToPx(6) : dpToPx(8);
+            int padBottom = dpToPx(8);
+            offlineBanner.setPadding(padH, padTop, padH, padBottom);
+        }
+    }
+
     private int dpToPx(int dp) {
         return Math.round(dp * getResources().getDisplayMetrics().density);
+    }
+
+    private void triggerNativePrint(@Nullable String htmlContent, @Nullable String docTitle) {
+        try {
+            PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+            if (printManager == null) {
+                Toast.makeText(this, "Printing is not supported on this device", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            String title = (docTitle != null && !docTitle.trim().isEmpty())
+                    ? docTitle.trim().replaceAll("[^a-zA-Z0-9_.-]", "_")
+                    : "NextGenEra_Document";
+
+            if (htmlContent != null && !htmlContent.trim().isEmpty()) {
+                // Render off-screen WebView to print provided HTML string
+                WebView printWebView = new WebView(this);
+                printWebView.getSettings().setJavaScriptEnabled(true);
+                printWebView.setWebViewClient(new WebViewClient() {
+                    @Override
+                    public void onPageFinished(WebView view, String url) {
+                        try {
+                            PrintDocumentAdapter adapter = printWebView.createPrintDocumentAdapter(title);
+                            printManager.print(title, adapter, new PrintAttributes.Builder().build());
+                        } catch (Exception e) {
+                            Toast.makeText(MainActivity.this, "Print error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
+                printWebView.loadDataWithBaseURL("https://" + OFFLINE_HOST + "/", htmlContent, "text/html", "UTF-8", null);
+            } else if (webView != null) {
+                // Print the currently loaded webView page
+                PrintDocumentAdapter adapter = webView.createPrintDocumentAdapter(title);
+                printManager.print(title, adapter, new PrintAttributes.Builder().build());
+            }
+        } catch (Exception e) {
+            Toast.makeText(this, "Unable to initiate printing: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void triggerNativeDownload(@Nullable String fileUrlOrData, @Nullable String filename, @Nullable String mimeType) {
+        if (fileUrlOrData == null || fileUrlOrData.trim().isEmpty()) return;
+        try {
+            String name = (filename != null && !filename.trim().isEmpty())
+                    ? filename.trim()
+                    : "NextGenEra_Download_" + System.currentTimeMillis() + ".html";
+            String mime = (mimeType != null && !mimeType.trim().isEmpty()) ? mimeType.trim() : "text/html";
+
+            if (fileUrlOrData.startsWith("data:") || fileUrlOrData.startsWith("blob:")) {
+                saveDataUriOrContentToDownloads(fileUrlOrData, name, mime);
+            } else {
+                DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+                if (dm != null) {
+                    Uri downloadUri = Uri.parse(fileUrlOrData);
+                    DownloadManager.Request request = new DownloadManager.Request(downloadUri);
+                    request.setMimeType(mime);
+                    request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                    request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name);
+                    request.setTitle(name);
+                    request.setDescription("Downloading " + name);
+                    dm.enqueue(request);
+                    Toast.makeText(this, "Download started: " + name, Toast.LENGTH_SHORT).show();
+                } else {
+                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(fileUrlOrData));
+                    startActivity(intent);
+                }
+            }
+        } catch (Exception e) {
+            try {
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(fileUrlOrData));
+                startActivity(intent);
+            } catch (Exception ignored) {
+                Toast.makeText(this, "Download error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    private void saveDataUriOrContentToDownloads(String dataUriOrContent, String filename, String mimeType) {
+        try {
+            byte[] bytes;
+            if (dataUriOrContent.startsWith("data:")) {
+                int commaIndex = dataUriOrContent.indexOf(',');
+                if (commaIndex > -1) {
+                    String meta = dataUriOrContent.substring(5, commaIndex);
+                    String payload = dataUriOrContent.substring(commaIndex + 1);
+                    if (meta.contains(";base64")) {
+                        bytes = Base64.decode(payload, Base64.DEFAULT);
+                    } else {
+                        bytes = Uri.decode(payload).getBytes("UTF-8");
+                    }
+                } else {
+                    bytes = dataUriOrContent.getBytes("UTF-8");
+                }
+            } else {
+                bytes = dataUriOrContent.getBytes("UTF-8");
+            }
+
+            File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+            if (downloadsDir != null) {
+                if (!downloadsDir.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    downloadsDir.mkdirs();
+                }
+                File targetFile = new File(downloadsDir, filename);
+                try (FileOutputStream fos = new FileOutputStream(targetFile)) {
+                    fos.write(bytes);
+                    fos.flush();
+                }
+                Toast.makeText(this, "Saved to Downloads: " + filename, Toast.LENGTH_LONG).show();
+
+                Intent scanIntent = new Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE);
+                scanIntent.setData(Uri.fromFile(targetFile));
+                sendBroadcast(scanIntent);
+            }
+        } catch (Exception e) {
+            Toast.makeText(this, "Save file failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
     }
 
     private boolean isNetworkOnline() {

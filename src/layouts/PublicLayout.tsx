@@ -1072,7 +1072,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
           onClick={() => setMobileMoreOpen(false)}
         >
           <div
-            className="max-h-[82vh] w-full overflow-y-auto rounded-t-3xl border-t border-slate-200 bg-white p-5 pb-8 shadow-2xl dark:border-slate-800 dark:bg-[#0F172A]"
+            className="max-h-[82vh] w-full overflow-y-auto rounded-t-3xl border-t border-slate-200 bg-white p-5 pb-8 pb-safe shadow-2xl dark:border-slate-800 dark:bg-[#0F172A]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-slate-300 dark:bg-slate-700" />

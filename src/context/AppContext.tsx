@@ -213,12 +213,34 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }, 3200);
   }, []);
 
-  // Apply theme to <html> reliably with system media query sync
+  // Apply theme to <html> reliably with system media query sync + Android APK bridge + meta theme-color sync
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const apply = () => {
       const isDark = theme === 'dark' || (theme === 'system' && mq.matches);
       document.documentElement.classList.toggle('dark', isDark);
+
+      // Dynamically update <meta name="theme-color"> for mobile browsers & PWA
+      const targetColor = isDark ? '#0B1120' : '#FFFFFF';
+      const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+      metas.forEach((m) => {
+        if (!m.getAttribute('media')) {
+          m.setAttribute('content', targetColor);
+        }
+      });
+
+      // Synchronize native Android status bar, navigation bar, and icon colors via AndroidBridge
+      if (
+        typeof window !== 'undefined' &&
+        (window as unknown as { AndroidBridge?: { onThemeChanged?: (d: boolean) => void } }).AndroidBridge &&
+        typeof (window as unknown as { AndroidBridge?: { onThemeChanged?: (d: boolean) => void } }).AndroidBridge?.onThemeChanged === 'function'
+      ) {
+        try {
+          (window as unknown as { AndroidBridge: { onThemeChanged: (d: boolean) => void } }).AndroidBridge.onThemeChanged(isDark);
+        } catch {
+          // ignore bridge error
+        }
+      }
     };
     apply();
     try {

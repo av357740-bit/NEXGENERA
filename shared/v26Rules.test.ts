@@ -33,7 +33,7 @@ test('v2.6.1 Subject sub-nav places Exam tab right between Home and Chapters and
   assert.equal(ids[1], 'exam');
   assert.equal(ids[2], 'chapters');
   assert.equal(APP_VERSION, CHANGELOG_ENTRIES[0].version);
-  assert.equal(APP_VERSION, '3.2.0');
+  assert.equal(APP_VERSION, '3.2.2');
 });
 
 test('v2.6.0 Global portal last-updated returns the newest ISO timestamp across every section', () => {

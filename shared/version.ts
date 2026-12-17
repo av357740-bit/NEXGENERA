@@ -1,5 +1,5 @@
-export const APP_VERSION = '3.2.0';
-export const APP_BUILD_ID = '2026.12.15-v3.2.0';
+export const APP_VERSION = '3.2.2';
+export const APP_BUILD_ID = '2026.12.16-v3.2.2';
 export const CANONICAL_PORTAL_URL = 'https://nexgenera.ai.studio';
 export const BRAND_NAME = 'NextGenEra AI Cyber';
 export const BRAND_SHORT_NAME = 'NextGenEra AI Cyber';
@@ -16,6 +16,44 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
+  {
+    version: '3.2.2',
+    date: '2026-12-16',
+    titleHi: 'v3.2.2 Android APK नेटिव प्रिंट व डाउनलोड मैनेजर, अनक्लटर्ड करंट अफेयर्स व जॉब्स ओवरव्यू, विज़िटेड स्टेट परफ़ॉर्मेंस ऑडिट व मास्टर एआई शेड्यूल्स प्लेबुक',
+    titleEn: 'v3.2.2 Android APK Native Print & Download Manager, Uncluttered Current Affairs & Jobs Overview, Visited State Performance Audit & Master AI Schedules Playbook',
+    highlightsHi: [
+      'Android APK नेटिव प्रिंट व डाउनलोड मैनेजर: Android `MainActivity.java` में `PrintManager` (सिस्टम प्रिंट/Save as PDF) और `DownloadManager` (स्टेटस बार प्रोग्रेस व डाउनलोड फ़ोल्डर सेव) को दो-तरफ़ा `AndroidBridge.printPage` व `AndroidBridge.downloadFile` से जोड़ा गया — अब ऐप में 1-क्लिक A4 प्रिंट और HTML डाउनलोड पूरी तरह काम करते हैं।',
+      'करंट अफेयर्स डेट लिस्ट अनक्लटर्ड सफ़ाई: `/current-affairs` डेली लिस्ट कार्ड्स से अनावश्यक 3-बटन (Hindi A4, Bilingual A4, Print) हटा दिए गए जिससे रोज़ाना की तारीख़ लिस्ट साफ़-सुथरी दिखती है; और सिंगल-डेट प्रीव्यू पेज (`/current-affairs/date/:dateKey`) पर 1-क्लिक प्रिंट A4 बटन जोड़ दिया गया।',
+      'जॉब्स होम ओवरव्यू कार्ड्स से डेट्स की सफ़ाई: सभी 4 सेक्टर्स (Govt, Private, Technical, Apprenticeship) के होम टैब पर स्थित ओवरव्यू बॉक्सों से नीचे की माइक्रो-डेट्स हटा दी गईं ताकि टाइटल व लाइव टैग साफ़ दिखें; पूरी डेट्स जॉब डिटेल पेज (`/jobs/:slug`) पर पूरी तरह सुरक्षित और प्रमुखता से दिखती हैं।',
+      'विज़िटेड जॉब स्टोरेज ऑडिट: विज़िटेड जॉब्स को अधिकतम 100 आइटम्स (~2KB) तक सीमित किया गया, O(1) सेट लुकअप से शून्य लैग व शून्य सर्वर लोड सुनिश्चित किया गया।',
+      'सख्त 2026/2027 रीसेंसी ब्लॉकर: AI एजेंट्स द्वारा पुरानी समाप्त हो चुकी 2024/2025 भर्तियों को पोस्ट करने से रोकने के लिए सर्वर-साइड हार्ड गार्ड लागू किया गया।',
+      'मास्टर एआई एजेंट मेमोरी व 15-शेड्यूल प्लेबुक: `/AI_AGENT_MASTER_MEMORY.md` व `/AI_SCHEDULES_PLAYBOOK_v32.md` तैयार किए गए, जिसमें वीडियो सेक्शन को छोड़कर वास्तविक 11 टीम मेंबर्स के अनुसार पूरे पोर्टल के 15 कॉपी-रेडी शेड्यूल्स दिए गए हैं।'
+    ],
+    highlightsEn: [
+      'Android APK Native Print & Download Manager: Integrated Android `PrintManager` (system Print / Save as PDF) and `DownloadManager` (with status bar notifications & storage sync) via two-way `AndroidBridge.printPage` & `AndroidBridge.downloadFile`, enabling 1-click A4 printing and offline HTML downloads inside the native Android APK.',
+      'Uncluttered Current Affairs Date List: Removed redundant download and print buttons from high-level daily date cards on `/current-affairs`, and added a dedicated 1-Click Print A4 button on the single-date full preview page (`/current-affairs/date/:dateKey`).',
+      'Sector Home Overview Cards Date Cleanup: Removed bottom `MicroDateCaption` lines from job items in Sector Home overview boxes across all 4 sectors, while preserving full dates prominently on the Job Detail page (`/jobs/:slug`).',
+      'Visited Job State Performance Audit: Verified O(1) Set lookup with zero lag and zero network traffic; capped localStorage to 100 items (~2KB) to prevent unbounded cache growth.',
+      'Strict 2026/2027 Recency & Dead Recruitment Blocker: Enforced server-side guard auto-rejecting closed >60-day or 2024/2025 cycles from being published as new active recruitments.',
+      'Master AI Agent Memory & 15-Schedule Playbook: Delivered `/AI_AGENT_MASTER_MEMORY.md` and `/AI_SCHEDULES_PLAYBOOK_v32.md` featuring 15 copy-ready schedules mapped to real team members across the entire portal (excluding Videos).'
+    ]
+  },
+  {
+    version: '3.2.1',
+    date: '2026-12-16',
+    titleHi: 'v3.2.1 मोबाइल फुल-स्क्रीन Edge-to-Edge व स्टेटस/नेविगेशन बार टू-वे थीम सिंक सुधार',
+    titleEn: 'v3.2.1 Mobile True Edge-to-Edge Full Screen & Status/Navigation Bar Two-Way Theme Sync',
+    highlightsHi: [
+      'मोबाइल फुल-स्क्रीन Edge-to-Edge फिक्स: Android WebView में हार्डकोडेड 36dp/48dp पैडिंग हटाकर 100% फुल स्क्रीन लागू की गई जिससे हेडर के ऊपर और बॉटम नेव के नीचे दिखने वाले गहरे नेवी बॉर्डर पूरी तरह समाप्त हो गए।',
+      'स्टेटस बार व नेविगेशन बार का टू-वे ऑटोमैटिक थीम सिंक: लाइट/व्हाइट मोड में स्टेटस बार और नेविगेशन बार सफ़ेद होकर काले/डार्क आइकॉन दिखाते हैं, और डार्क मोड में गहरे नेवी `#0B1120` होकर सफ़ेद आइकॉन दिखाते हैं — उलटे या सफ़ेद-पर-सफ़ेद दिखने की समस्या पूरी तरह ठीक।',
+      'डायनामिक सेफ़-एरिया CSS इनजेक्शन + PWA/ब्राउज़र थीम-कलर सिंक: Android से सटीक सेफ़-एरिया इनसेट सीधे CSS वैरिएबल्स (`--safe-area-top`, `--safe-area-bottom`) में इंजेक्ट किए जाते हैं और वेब पर `<meta name="theme-color">` थीम बदलते ही लाइव अपडेट होता है।'
+    ],
+    highlightsEn: [
+      'Mobile True Edge-to-Edge Full Screen: Eliminated hardcoded container padding so the WebView spans 100% full screen with transparent system bars, completely removing dark navy letterboxing above the header and below the bottom navigation.',
+      'Two-Way Dynamic Status & Navigation Bar Theme Sync: Status bar and navigation bar icons automatically switch to dark on light (white) mode and white on dark navy `#0B1120`, permanently fixing inverted or unreadable bar colors.',
+      'Dynamic Safe-Area CSS Insets + Live PWA/Browser Theme-Color: Injected exact hardware insets into CSS variables (`--safe-area-top`, `--safe-area-bottom`) and synchronized `<meta name="theme-color">` dynamically whenever theme changes.'
+    ]
+  },
   {
     version: '3.2.0',
     date: '2026-12-15',

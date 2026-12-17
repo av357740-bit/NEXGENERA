@@ -10,6 +10,7 @@ import {
   HelpCircle,
   Layers,
   Maximize2,
+  Printer,
   Timer,
 } from 'lucide-react';
 import type { CaTemplateTheme, CurrentAffairPost } from '../../shared/types';
@@ -19,6 +20,7 @@ import { CurrentAffairsReadingMode } from '../components/CurrentAffairsReadingMo
 import { RelatedReadingWidget } from '../components/RelatedReadingWidget';
 import { isHindiLike, useApp } from '../context/AppContext';
 import { fetchPublicJson } from '../lib/api';
+import { printExportUrl } from '../lib/printHtml';
 import { pickNonRepeatingRelated, type RelatedReadingItem } from '../lib/relatedReading';
 
 interface DateArchiveResponse {
@@ -227,6 +229,18 @@ export const CurrentAffairsDatePage: React.FC<{ date: string }> = ({ date }) => 
                   >
                     हिंदी .HTML
                   </a>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void printExportUrl(
+                        `/api/public/current-affairs/export.html?period=daily&date=${encodeURIComponent(data.date)}&lang=${isHindiLike(lang) ? 'hi' : 'bilingual'}`
+                      )
+                    }
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+                  >
+                    <Printer className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
+                    <span>{isHindiLike(lang) ? 'प्रिंट A4' : 'Print A4'}</span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => navigate(`/current-affairs?tab=quiz&date=${encodeURIComponent(data.date)}`)}

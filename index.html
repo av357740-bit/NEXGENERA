@@ -8,7 +8,9 @@
     <meta name="keywords" content="NextGenEra AI Cyber, Sarkari Result, Govt Jobs India, Private Jobs, Technical Jobs, Apprenticeship, Daily Current Affairs Hindi, PYQ Mock Test, NCERT Notes, Free AI Hub, Sarvam AI, Krutrim, Free AI Tools Hindi" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="author" content="NextGenEra AI Cyber" />
-    <meta name="theme-color" content="#007DA8" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1120" />
+    <meta name="theme-color" content="#FFFFFF" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -41,8 +43,21 @@
           var saved = localStorage.getItem('nexgen_theme') || 'system';
           var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
           var isDark = saved === 'dark' || (saved === 'system' && prefersDark);
-          if (isDark) document.documentElement.classList.add('dark');
-          else document.documentElement.classList.remove('dark');
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+          var targetColor = isDark ? '#0B1120' : '#FFFFFF';
+          var metas = document.querySelectorAll('meta[name="theme-color"]');
+          metas.forEach(function (m) {
+            if (!m.getAttribute('media')) {
+              m.setAttribute('content', targetColor);
+            }
+          });
+          if (window.AndroidBridge && typeof window.AndroidBridge.onThemeChanged === 'function') {
+            window.AndroidBridge.onThemeChanged(isDark);
+          }
         } catch (e) {}
       })();
     </script>

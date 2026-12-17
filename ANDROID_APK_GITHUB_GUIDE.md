@@ -8,7 +8,7 @@
 1. इस पूरे प्रोजेक्ट को अपनी GitHub Repository (`main` branch) पर push / upload करें।
 2. GitHub Repository में ऊपर **Actions** टैब खोलें।
 3. बाईं ओर **"Build Signed Android APK (NextGenEra AI Cyber)"** चुनें और **"Run workflow"** बटन दबाएँ (या `main` पर push करते ही यह अपने-आप चल जाएगा)।
-4. लगभग 2–3 मिनट में बिल्ड पूरा होगा। नीचे **Artifacts** सेक्शन में जाकर **`NextGenEra-AI-Cyber-v3.2.0-Signed-APK`** डाउनलोड करें और ZIP से **`NextGenEra-AI-Cyber-v3.2.0-release.apk`** निकालकर Android फ़ोन में इंस्टॉल करें।
+4. लगभग 2–3 मिनट में बिल्ड पूरा होगा। नीचे **Artifacts** सेक्शन में जाकर **`NextGenEra-AI-Cyber-v3.2.2-Signed-APK`** डाउनलोड करें और ZIP से **`NextGenEra-AI-Cyber-v3.2.2-release.apk`** निकालकर Android फ़ोन में इंस्टॉल करें।
 
 ---
 

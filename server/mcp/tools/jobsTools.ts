@@ -1109,6 +1109,28 @@ export const jobsToolsBundle: McpToolBundle = {
       const effectiveMode: 'online' | 'offline' | 'both' | undefined =
         requestedType === 'offline_jobs' ? 'offline' : requestedMode;
 
+      // Strict Recency & Dead Recruitment Blocker: AI models must target 2026/2027 active cycles
+      const isActiveRecruitmentType =
+        requestedType === 'latest_job' || requestedType === 'new_recruitment' || requestedType === 'offline_jobs';
+      if (!existingDup && isActiveRecruitmentType) {
+        const fullTitle = `${titleEn} ${String(args.advtNo || '')}`;
+        const hasPastCycleYear = /\b(2023|2024|2025)\b/.test(fullTitle);
+        const hasActiveCycleYear = /\b(2026|2027)\b/.test(fullTitle);
+        if (hasPastCycleYear && !hasActiveCycleYear) {
+          throw new Error(
+            `Strict Recency Blocker: Outdated ${fullTitle.match(/\b(2023|2024|2025)\b/)?.[0] || 'past'} recruitment cycles cannot be published as new active recruitments. NextGenEra AI Cyber exclusively targets active 2026/2027 notification cycles. If tracking historical Admit Cards or Results, use the dedicated Admit Card / Result tools.`
+          );
+        }
+        if (args.lastDate) {
+          const deadline = getDeadlineInfo(String(args.lastDate));
+          if (deadline.daysLeft !== null && deadline.daysLeft < -60) {
+            throw new Error(
+              `Strict Recency Blocker: The provided lastDate (${args.lastDate}) closed more than 60 days ago (${Math.abs(deadline.daysLeft)} days past). Closed/dead recruitment notifications cannot be published as new active jobs.`
+            );
+          }
+        }
+      }
+
       const scopeInferredSector: JobSector | undefined =
         principal.tabScope === 'jobs_govt'
           ? 'govt'
