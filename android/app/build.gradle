@@ -63,9 +63,21 @@ android {
     }
 }
 
+// FIX (17-12-2026): duplicate kotlin-stdlib classes (checkReleaseDuplicateClasses FAILED)
+// Kotlin 1.8+ merges jdk7/jdk8 jars into kotlin-stdlib, so old 1.6.21 jars clash. Force one version.
+configurations.all {
+    resolutionStrategy {
+        force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'
+        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'
+        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'
+    }
+}
+
 dependencies {
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
     implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'androidx.webkit:webkit:1.12.1'
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
     implementation 'androidx.core:core:1.15.0'
+    implementation 'androidx.activity:activity:1.9.3'
 }
